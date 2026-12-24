@@ -1,0 +1,55 @@
+name: Windows exe
+
+on:
+  push:
+    branches: ["ci/windows-exe"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Update rust
+      run: rustup update stable
+
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          target
+        key: windows-exe-${{ hashFiles('Cargo.lock') }}
+        restore-keys: windows-exe-
+
+    - name: Build
+      env:
+        # Link the C runtime statically, so that users don't need the Visual C++ redistributable.
+        RUSTFLAGS: -C target-feature=+crt-static
+      run: cargo build --release --locked -p youtui
+
+    - name: Check it runs
+      run: .\target\release\youtui.exe --version
+
+    - name: Package
+      run: |
+        New-Item -ItemType Directory dist
+        Copy-Item target\release\youtui.exe, LICENSE.txt dist
+        (Get-FileHash dist\youtui.exe -Algorithm SHA256).Hash
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: youtui-windows-x86_64
+        path: dist
+        if-no-files-found: error
