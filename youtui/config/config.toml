@@ -2,6 +2,7 @@
 auth_type = "Browser"
 downloader_type = "Native"
 yt_dlp_command = "yt-dlp"
+yt_dlp_use_cookies = false
 
 # Global keybinds
 [keybinds.global]

@@ -50,7 +50,12 @@ pub enum SongDownloader {
 }
 
 impl SongDownloader {
-    pub fn new(po_token: Option<String>, client: reqwest::Client, config: &Config) -> Self {
+    pub fn new(
+        po_token: Option<String>,
+        yt_dlp_cookies: Option<String>,
+        client: reqwest::Client,
+        config: &Config,
+    ) -> Self {
         match config.downloader_type {
             DownloaderType::Native => {
                 info!(
@@ -66,11 +71,15 @@ impl SongDownloader {
             }
             DownloaderType::YtDlp => {
                 info!(
-                    "Initiating yt-dlp downloader using yt-dlp path `{}`",
-                    config.yt_dlp_command
+                    "Initiating yt-dlp downloader using yt-dlp path `{}`. Has cookies: {}",
+                    config.yt_dlp_command,
+                    yt_dlp_cookies.is_some()
                 );
-                let downloader = YtDlpDownloader::new(config.yt_dlp_command.clone());
-                let downloader_clone = YtDlpDownloader::new(config.yt_dlp_command.clone());
+                let downloader = YtDlpDownloader::new(
+                    config.yt_dlp_command.clone(),
+                    yt_dlp_cookies.as_deref(),
+                );
+                let downloader_clone = downloader.clone();
                 tokio::task::spawn(async {
                     let output = downloader_clone.get_version().await;
                     match output {

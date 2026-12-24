@@ -48,6 +48,7 @@ souvlaki = { version = "0.8.3", default-features = false, features = [
 ] }
 fs-err = { version = "3.3.0", features=["tokio"] }
 tokio-util = { version = "0.7.18", features = ["io"] }
+tempfile = "3.27.0"
 
 # These platforms require an open window to use media controls.
 # https://github.com/Sinono3/souvlaki/blob/master/examples/window.rs
@@ -72,7 +73,6 @@ features = ["symphonia-all"]
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
-tempfile = "3.27.0"
 async-callback-manager = { path = "../async-callback-manager", version = "0.1.3", features = ["task-equality", "task-debug"] }
 
 [lints]

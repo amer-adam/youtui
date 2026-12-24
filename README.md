@@ -49,6 +49,7 @@ Chrome example (Select manually and paste):
 - The default option for searching music is to use browser authentication, To change this to oauth authentication, add `auth_type = "OAuth"`.
 - The default option for downloading music is to use the inbuilt native downloader. This can be changed to [yt-dlp](https://github.com/yt-dlp/yt-dlp) by adding `downloader_type = "YtDlp"`.
 - The command used to run `yt-dlp` can be supplied as `yt_dlp_command = "`_command_`"`.
+- Premium-only songs require `yt-dlp` to be logged in to your account. When using browser authentication, add `yt_dlp_use_cookies = true` to pass it your `cookie.txt`. **Please note**, yt-dlp warns that [using it with your account](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies) may get the account banned.
 - Configurable keybinds can be supplied as part of your `config.toml` (see examples for the syntax).
 ### PO token information
 1. If music downloads always return an error with native downloader, you are able to supply a PO Token by saving it to the file `po_token.txt` into your local youtui config directory. For more information on PO Tokens and how to obtain them, see [here](https://github.com/yt-dlp/yt-dlp/wiki/Po-Token-Guide).

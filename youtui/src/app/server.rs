@@ -34,10 +34,14 @@ impl Server {
             .http2_max_header_list_size(1024 * 64)
             .build()
             .expect("Expected reqwest client build to succeed");
+        let yt_dlp_cookies = match &api_key {
+            ApiKey::BrowserToken(cookies) if config.yt_dlp_use_cookies => Some(cookies.clone()),
+            _ => None,
+        };
         let api = api::Api::new(api_key, client.clone());
         let player = player::Player::new();
         let song_downloader =
-            song_downloader::SongDownloader::new(po_token, client.clone(), config);
+            song_downloader::SongDownloader::new(po_token, yt_dlp_cookies, client.clone(), config);
         let song_thumbnail_downloader =
             song_thumbnail_downloader::SongThumbnailDownloader::new(client);
         let api_error_handler = api_error_handler::ApiErrorHandler::new();

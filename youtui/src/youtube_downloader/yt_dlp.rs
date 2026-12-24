@@ -3,8 +3,10 @@ use bytes::Bytes;
 use futures::{Stream, TryStreamExt};
 use std::ffi::OsString;
 use std::ops::Deref;
+use std::path::Path;
 use std::process::Stdio;
 use std::sync::Arc;
+use tempfile::{NamedTempFile, TempDir, TempPath};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::Child;
 
@@ -13,6 +15,50 @@ use tokio::process::Child;
 /// Cheap to clone due to use of Arc to store internals.
 pub struct YtDlpDownloader {
     yt_dlp_command: Arc<OsString>,
+    /// Contents of the cookie file to pass to yt-dlp, if any.
+    netscape_cookies: Option<Arc<str>>,
+}
+
+/// Temporary cookie file, that is deleted on drop.
+///
+/// yt-dlp rewrites its cookie file on exit, so each download gets its own file.
+/// The file is in its own directory so that if yt-dlp outlives this struct it
+/// can't recreate the file.
+struct CookieFile {
+    // Fields are dropped in order - file must be deleted before directory.
+    path: TempPath,
+    _dir: TempDir,
+}
+
+impl CookieFile {
+    fn new(netscape_cookies: &str) -> std::io::Result<Self> {
+        let dir = TempDir::with_prefix("youtui-")?;
+        // On unix, NamedTempFile is only accessible by the current user.
+        let path = NamedTempFile::new_in(dir.path())?.into_temp_path();
+        std::fs::write(&path, netscape_cookies)?;
+        Ok(Self { path, _dir: dir })
+    }
+    fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+/// Convert the value of a `Cookie` header to the Netscape cookie file format
+/// used by yt-dlp.
+fn cookie_header_to_netscape(cookies: &str) -> String {
+    let mut output = String::from("# Netscape HTTP Cookie File\n");
+    for (name, value) in cookies
+        .split(';')
+        .map(str::trim)
+        // Control characters would corrupt the file, and aren't valid in cookies.
+        .filter(|cookie| !cookie.contains(char::is_control))
+        .filter_map(|cookie| cookie.split_once('='))
+    {
+        // Fields: domain, include subdomains, path, https only, expiry (0 for
+        // session cookie), name, value.
+        output.push_str(&format!(".youtube.com\tTRUE\t/\tTRUE\t0\t{name}\t{value}\n"));
+    }
+    output
 }
 
 #[derive(Debug)]
@@ -43,9 +89,11 @@ impl std::fmt::Display for YtDlpDownloaderError {
 }
 
 impl YtDlpDownloader {
-    pub fn new(yt_dlp_command: String) -> Self {
+    /// `cookies` is the value of the `Cookie` header from a logged in browser.
+    pub fn new(yt_dlp_command: String, cookies: Option<&str>) -> Self {
         Self {
             yt_dlp_command: Arc::new(yt_dlp_command.into()),
+            netscape_cookies: cookies.map(|cookies| cookie_header_to_netscape(cookies).into()),
         }
     }
     pub async fn get_version(self) -> Result<String, YtDlpDownloaderError> {
@@ -73,6 +121,7 @@ impl YoutubeMusicDownloader for YtDlpDownloader {
         Self::Error,
     > {
         let command = self.yt_dlp_command.clone();
+        let netscape_cookies = self.netscape_cookies.clone();
         async move {
             let args = vec![
                 // Force yt-dlp to stick to youtube downloading - sometimes its
@@ -99,7 +148,18 @@ impl YoutubeMusicDownloader for YtDlpDownloader {
                 "--",
                 song_video_id.as_ref(),
             ];
-            let proc = tokio::process::Command::new(command.deref())
+            let cookie_file = netscape_cookies
+                .as_deref()
+                .map(CookieFile::new)
+                .transpose()
+                .map_err(|e| YtDlpDownloaderError::IoError {
+                    message: format!("unable to create cookie file: {e}"),
+                })?;
+            let mut command = tokio::process::Command::new(command.deref());
+            if let Some(cookie_file) = &cookie_file {
+                command.arg("--cookies").arg(cookie_file.path());
+            }
+            let proc = command
                 .args(args)
                 .stderr(Stdio::piped())
                 .stdout(Stdio::piped())
@@ -127,7 +187,9 @@ impl YoutubeMusicDownloader for YtDlpDownloader {
                 .ok_or(YtDlpDownloaderError::NoOutput)?;
             let total_size_bytes = str::parse(&stderr)
                 .map_err(|_| YtDlpDownloaderError::InvalidFilesizeOutput { output: stderr })?;
-            let stream = tokio_util::io::ReaderStream::new(stdout).map_err(|e| {
+            let stream = tokio_util::io::ReaderStream::new(stdout).map_err(move |e| {
+                // Cookie file needs to exist until yt-dlp has finished.
+                let _ = &cookie_file;
                 YtDlpDownloaderError::IoError {
                     message: format!("{e}"),
                 }
@@ -143,15 +205,45 @@ impl YoutubeMusicDownloader for YtDlpDownloader {
 
 #[cfg(test)]
 mod tests {
-    use crate::youtube_downloader::yt_dlp::YtDlpDownloader;
+    use crate::youtube_downloader::yt_dlp::{
+        CookieFile, YtDlpDownloader, cookie_header_to_netscape,
+    };
     use crate::youtube_downloader::{YoutubeMusicDownload, YoutubeMusicDownloader};
     use bytes::Bytes;
     use futures::StreamExt;
+    use pretty_assertions::assert_eq;
+
+    #[test]
+    fn test_cookie_header_to_netscape() {
+        assert_eq!(
+            cookie_header_to_netscape("SID=abc.123; PREF=f6=80&tz=UTC;__Secure-3PSID=x\n"),
+            "# Netscape HTTP Cookie File\n\
+             .youtube.com\tTRUE\t/\tTRUE\t0\tSID\tabc.123\n\
+             .youtube.com\tTRUE\t/\tTRUE\t0\tPREF\tf6=80&tz=UTC\n\
+             .youtube.com\tTRUE\t/\tTRUE\t0\t__Secure-3PSID\tx\n"
+        );
+    }
+    #[test]
+    fn test_cookie_header_to_netscape_skips_invalid_cookies() {
+        assert_eq!(
+            cookie_header_to_netscape("novalue; A=1\t2; B=3;"),
+            "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t0\tB\t3\n"
+        );
+    }
+    #[test]
+    fn test_cookie_file_is_deleted_on_drop() {
+        let cookie_file = CookieFile::new("cookies").unwrap();
+        let path = cookie_file.path().to_path_buf();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "cookies");
+        drop(cookie_file);
+        assert!(!path.exists());
+        assert!(!path.parent().unwrap().exists());
+    }
 
     #[tokio::test]
     #[ignore = "Network and yt-dlp required"]
     async fn test_downloading_a_song_with_ytdlp() {
-        let downloader = YtDlpDownloader::new("yt-dlp".to_string());
+        let downloader = YtDlpDownloader::new("yt-dlp".to_string(), None);
         let YoutubeMusicDownload { song: stream, .. } =
             downloader.stream_song("lYBUbBu4W08").await.unwrap();
         stream
