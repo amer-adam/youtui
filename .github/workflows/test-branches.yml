@@ -1,0 +1,96 @@
+# Temporary: builds and tests the feature branches of this fork.
+name: Test branches
+
+on:
+  push:
+    branches: ["ci/test-branches"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  test:
+    name: test ${{ matrix.ref }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        ref: ["fix/podcast-search-no-publisher", "feat/yt-dlp-cookies", "fix/windows-media-controls"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ matrix.ref }}
+        persist-credentials: false
+    - run: rustup update stable
+    - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev pkg-config
+      if: contains(matrix.os, 'ubuntu')
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          target
+        key: test-${{ matrix.os }}-${{ matrix.ref }}-${{ github.run_id }}
+        restore-keys: |
+          test-${{ matrix.os }}-${{ matrix.ref }}-
+          test-${{ matrix.os }}-
+    # Crates are tested one at a time, like upstream, to avoid feature unification.
+    - run: cargo test --locked -p youtui
+    - run: cargo test --locked -p async-callback-manager
+      if: ${{ !cancelled() }}
+    - run: cargo test --locked -p json-crawler
+      if: ${{ !cancelled() }}
+    - run: cargo test --locked -p ytmapi-rs --lib
+      if: ${{ !cancelled() }}
+    - run: cargo test --locked -p ytmapi-rs --doc
+      if: ${{ !cancelled() }}
+
+  lint:
+    name: lint ${{ matrix.ref }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ["fix/podcast-search-no-publisher", "feat/yt-dlp-cookies", "fix/windows-media-controls"]
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ matrix.ref }}
+        persist-credentials: false
+    - run: |
+        rustup update stable
+        rustup toolchain install nightly --profile minimal --component rustfmt
+    - run: cargo +nightly fmt --all --check
+    - run: cargo clippy --locked --all-targets --all-features
+      if: ${{ !cancelled() }}
+
+  exe:
+    name: exe ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - { name: cookies, ref: "feat/yt-dlp-cookies" }
+        - { name: media-controls, ref: "fix/windows-media-controls" }
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ matrix.ref }}
+        persist-credentials: false
+    - run: rustup update stable
+    - env:
+        RUSTFLAGS: -C target-feature=+crt-static
+      run: cargo build --locked -p youtui
+    - uses: actions/upload-artifact@v7
+      with:
+        name: youtui-${{ matrix.name }}
+        path: target/debug/youtui.exe
+        if-no-files-found: error
