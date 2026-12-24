@@ -1,7 +1,9 @@
 [
     SearchResultPodcast {
         title: "The Beatles Greatest Hits Full Album - Best Beatles Songs Collection",
-        publisher: "Rock Band ",
+        publisher: Some(
+            "Rock Band ",
+        ),
         podcast_id: PodcastID(
             "MPSPPLkb88Pl7FrP6u9PB-zx5mlFDMStyI9arX",
         ),
@@ -30,7 +32,9 @@
     },
     SearchResultPodcast {
         title: "The Beatles Films Podcast",
-        publisher: "The Beatles Films Podcast",
+        publisher: Some(
+            "The Beatles Films Podcast",
+        ),
         podcast_id: PodcastID(
             "MPSPPL6VJrPcjROtq6cCJJHzfAucKB4q6Anb3Z",
         ),
@@ -59,7 +63,9 @@
     },
     SearchResultPodcast {
         title: "Beatles City podcast",
-        publisher: "Liverpool ECHO",
+        publisher: Some(
+            "Liverpool ECHO",
+        ),
         podcast_id: PodcastID(
             "MPSPPLMet60wO_-L1xeJMAwjDR0UN7HMsqLlW2",
         ),
@@ -88,7 +94,9 @@
     },
     SearchResultPodcast {
         title: "American English Beatles Tribute at Independence Grove 062123",
-        publisher: "ChicagoLand BandStand",
+        publisher: Some(
+            "ChicagoLand BandStand",
+        ),
         podcast_id: PodcastID(
             "MPSPPLBTqyWsmuWQaVm-WxB543cw_TqhHVQJne",
         ),
@@ -117,7 +125,9 @@
     },
     SearchResultPodcast {
         title: "The Beatles",
-        publisher: "T7GZ - Gacha Music",
+        publisher: Some(
+            "T7GZ - Gacha Music",
+        ),
         podcast_id: PodcastID(
             "MPSPPLj4BDo-uZERS_W7zVu_hMIvFsHGvSMzp1",
         ),
@@ -146,7 +156,9 @@
     },
     SearchResultPodcast {
         title: "Kinks and Beatles Daily Deep Dive",
-        publisher: "Hero Habit",
+        publisher: Some(
+            "Hero Habit",
+        ),
         podcast_id: PodcastID(
             "MPSPPLVvniNMJ0rVTASqud2CarNLoJm6B2kup5",
         ),
@@ -175,7 +187,9 @@
     },
     SearchResultPodcast {
         title: "The Analogues Interview - How They Became the Best Beatles Tribute Band Ever",
-        publisher: "The Trout Show",
+        publisher: Some(
+            "The Trout Show",
+        ),
         podcast_id: PodcastID(
             "MPSPPLVYA1t0JJHOUtnh_-L39Fy-F_Z2NNOMYq",
         ),
@@ -204,7 +218,9 @@
     },
     SearchResultPodcast {
         title: "American English Beatles Tribute Band All Shows",
-        publisher: "ChicagoLand BandStand",
+        publisher: Some(
+            "ChicagoLand BandStand",
+        ),
         podcast_id: PodcastID(
             "MPSPPLBTqyWsmuWQaBwGUqlzYvL0Var9pNi9fK",
         ),
@@ -233,7 +249,9 @@
     },
     SearchResultPodcast {
         title: "Here, There, and Everywhere: A Beatles Podcast",
-        publisher: "BeatlesEarth",
+        publisher: Some(
+            "BeatlesEarth",
+        ),
         podcast_id: PodcastID(
             "MPSPPL3BHHkyKQXM8Jt9DajcGrZeDGOcbcn9eV",
         ),
@@ -262,7 +280,9 @@
     },
     SearchResultPodcast {
         title: "American English Beatles Tribute at Rosemont 083123",
-        publisher: "ChicagoLand BandStand",
+        publisher: Some(
+            "ChicagoLand BandStand",
+        ),
         podcast_id: PodcastID(
             "MPSPPLBTqyWsmuWQYqNThdceNq6xHBUqlr06Gc",
         ),
@@ -291,7 +311,9 @@
     },
     SearchResultPodcast {
         title: "\"FAB GAB!\" - A Beatles Talk Show",
-        publisher: "MeanMrMayo",
+        publisher: Some(
+            "MeanMrMayo",
+        ),
         podcast_id: PodcastID(
             "MPSPPL94iC1Cs3YnIbnDyldM_oVPXxQhE2yIZ-",
         ),
@@ -310,7 +332,9 @@
     },
     SearchResultPodcast {
         title: "The Beatles Rocksmith - Only Bass",
-        publisher: "Rocksmith_Bass",
+        publisher: Some(
+            "Rocksmith_Bass",
+        ),
         podcast_id: PodcastID(
             "MPSPPLeKreMf0HhRpnAo9Yl1KHuk2R7U49sJBH",
         ),
@@ -339,7 +363,9 @@
     },
     SearchResultPodcast {
         title: "The Beatles by Naudo",
-        publisher: "Juan & Naudo",
+        publisher: Some(
+            "Juan & Naudo",
+        ),
         podcast_id: PodcastID(
             "MPSPPLsloW6jIqvqJzwZRz-jTohGxad-ybSroK",
         ),
@@ -368,7 +394,9 @@
     },
     SearchResultPodcast {
         title: "All you need is a Beatle and more",
-        publisher: "Elvic Ramble",
+        publisher: Some(
+            "Elvic Ramble",
+        ),
         podcast_id: PodcastID(
             "MPSPPLUklK3tD3EvuI9qiGajXSnZMop9Y-rKhE",
         ),
@@ -397,7 +425,9 @@
     },
     SearchResultPodcast {
         title: "I Am The Podman: A Beatles Podcast Review",
-        publisher: "The Podman",
+        publisher: Some(
+            "The Podman",
+        ),
         podcast_id: PodcastID(
             "MPSPPLY42a1I9G81Eyv0mpqIgiowN31oVxE213",
         ),
@@ -426,7 +456,9 @@
     },
     SearchResultPodcast {
         title: "Beatles Bass Tabs Lesions",
-        publisher: "Chamis Bass",
+        publisher: Some(
+            "Chamis Bass",
+        ),
         podcast_id: PodcastID(
             "MPSPPLkJtvjgL6A8JsQMCxJVVwywNbF81k3b42",
         ),
@@ -455,7 +487,9 @@
     },
     SearchResultPodcast {
         title: "Frumess on the Beatles",
-        publisher: "Frumess",
+        publisher: Some(
+            "Frumess",
+        ),
         podcast_id: PodcastID(
             "MPSPPLtXy6VHHvEt_b4UnHzJ_Kf-9Dmq6qM5-m",
         ),
@@ -474,7 +508,9 @@
     },
     SearchResultPodcast {
         title: "The Beatles: Get Back Podcast Review Series",
-        publisher: "Super Mader Bros. Podcasting",
+        publisher: Some(
+            "Super Mader Bros. Podcasting",
+        ),
         podcast_id: PodcastID(
             "MPSPPL99bREWI39uBm8_6PbfgMnJjSIeYP7GXo",
         ),
@@ -503,7 +539,9 @@
     },
     SearchResultPodcast {
         title: "Season Two: Nothing Is Real",
-        publisher: "Nothing Is Real",
+        publisher: Some(
+            "Nothing Is Real",
+        ),
         podcast_id: PodcastID(
             "MPSPPLQGKTmELEAZynkgIx_JLEA-XRcA8irgWm",
         ),
@@ -517,7 +555,9 @@
     },
     SearchResultPodcast {
         title: "Beatles / John Lennon / Paul McCartney / George Harrison / Ringo Starr songs (new lyrics to classic songs by Karen / Kazzaville)",
-        publisher: "Kazzaville / Karen",
+        publisher: Some(
+            "Kazzaville / Karen",
+        ),
         podcast_id: PodcastID(
             "MPSPPLYSLonE5UinXr9P1pmqWE88JcQkUcdhXL",
         ),

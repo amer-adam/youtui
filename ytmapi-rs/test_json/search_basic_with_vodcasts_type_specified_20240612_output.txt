@@ -619,7 +619,9 @@ SearchResults {
     podcasts: [
         SearchResultPodcast {
             title: "The Beatles by Naudo",
-            publisher: "Podcast",
+            publisher: Some(
+                "Podcast",
+            ),
             podcast_id: PodcastID(
                 "MPSPPLsloW6jIqvqJzwZRz-jTohGxad-ybSroK",
             ),
@@ -648,7 +650,9 @@ SearchResults {
         },
         SearchResultPodcast {
             title: "Season Two: Nothing Is Real",
-            publisher: "Podcast",
+            publisher: Some(
+                "Podcast",
+            ),
             podcast_id: PodcastID(
                 "MPSPPLQGKTmELEAZynkgIx_JLEA-XRcA8irgWm",
             ),
@@ -662,7 +666,9 @@ SearchResults {
         },
         SearchResultPodcast {
             title: "The Beatles Rocksmith - Only Bass",
-            publisher: "Podcast",
+            publisher: Some(
+                "Podcast",
+            ),
             podcast_id: PodcastID(
                 "MPSPPLeKreMf0HhRpnAo9Yl1KHuk2R7U49sJBH",
             ),

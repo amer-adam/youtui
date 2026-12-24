@@ -292,7 +292,9 @@
     Podcast(
         SearchResultPodcast {
             title: "HELLO FARMAISH",
-            publisher: "ABHINAV ARUN",
+            publisher: Some(
+                "ABHINAV ARUN",
+            ),
             podcast_id: PodcastID(
                 "MPSPPLhgSQZ_KRXZur0OuW3uL6SqLAA8E1JnhU",
             ),

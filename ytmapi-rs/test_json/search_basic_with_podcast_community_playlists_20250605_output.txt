@@ -323,7 +323,9 @@ SearchResults {
         Podcast(
             SearchResultPodcast {
                 title: "Greatest Heavy Metal rock 2000s",
-                publisher: "Rock Collection",
+                publisher: Some(
+                    "Rock Collection",
+                ),
                 podcast_id: PodcastID(
                     "MPSPPLPTG4itBp-AjLFb3bBtw3ArkXu2IAN9h6",
                 ),

@@ -111,7 +111,7 @@ pub struct SearchResultArtist {
 /// A podcast search result.
 pub struct SearchResultPodcast {
     pub title: String,
-    pub publisher: String,
+    pub publisher: Option<String>,
     pub podcast_id: PodcastID<'static>,
     pub thumbnails: Vec<Thumbnail>,
 }
@@ -716,7 +716,7 @@ fn parse_podcast_search_result_from_music_shelf_contents(
 ) -> Result<SearchResultPodcast> {
     let mut mrlir = music_shelf_contents.navigate_pointer("/musicResponsiveListItemRenderer")?;
     let title = parse_flex_column_item(&mut mrlir, 0, 0)?;
-    let publisher = parse_flex_column_item(&mut mrlir, 1, 0)?;
+    let publisher = parse_flex_column_item(&mut mrlir, 1, 0).ok();
     let podcast_id = mrlir.take_value_pointer(NAVIGATION_BROWSE_ID)?;
     let thumbnails: Vec<Thumbnail> = mrlir.take_value_pointer(THUMBNAILS)?;
     Ok(SearchResultPodcast {
