@@ -75,10 +75,8 @@ impl SongDownloader {
                     config.yt_dlp_command,
                     yt_dlp_cookies.is_some()
                 );
-                let downloader = YtDlpDownloader::new(
-                    config.yt_dlp_command.clone(),
-                    yt_dlp_cookies.as_deref(),
-                );
+                let downloader =
+                    YtDlpDownloader::new(config.yt_dlp_command.clone(), yt_dlp_cookies.as_deref());
                 let downloader_clone = downloader.clone();
                 tokio::task::spawn(async {
                     let output = downloader_clone.get_version().await;

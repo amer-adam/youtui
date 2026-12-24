@@ -56,7 +56,9 @@ fn cookie_header_to_netscape(cookies: &str) -> String {
     {
         // Fields: domain, include subdomains, path, https only, expiry (0 for
         // session cookie), name, value.
-        output.push_str(&format!(".youtube.com\tTRUE\t/\tTRUE\t0\t{name}\t{value}\n"));
+        output.push_str(&format!(
+            ".youtube.com\tTRUE\t/\tTRUE\t0\t{name}\t{value}\n"
+        ));
     }
     output
 }
