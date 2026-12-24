@@ -29,6 +29,9 @@ This project is not supported or endorsed by Google.
 ### Cargo
 `cargo install youtui --locked`
 
+### Windows
+Install [Rust](https://rustup.rs/) and the [Visual Studio C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) ("Desktop development with C++"), then install using Cargo as above.
+
 ## Running youtui
 ### Commands
 1. To run the TUI application, execute `youtui` with no arguments.
@@ -43,7 +46,8 @@ Firefox example (Right click and Copy Value):
 Chrome example (Select manually and paste):
 ![image](https://github.com/nick42d/youtui/assets/133559267/bd2ec37b-1a78-490f-b313-694145bb4854)
 ### Configuration
-- Configuration is set in the `config.toml` file in the local youtui config directory (e.g `~/.config/youtui/` on Linux).
+- Configuration is set in the `config.toml` file in the local youtui config directory (e.g `~/.config/youtui/` on Linux or `%LOCALAPPDATA%\nick42\youtui\config\` on Windows).
+- The config and data directories can be changed by setting the `YOUTUI_CONFIG_DIR` and `YOUTUI_DATA_DIR` environment variables.
 - **Please note**, `config.toml` format is unstable and may change in future.
 - Example `config.toml`s have been provided in the `youtui/config/` directory in the project.
 - The default option for searching music is to use browser authentication, To change this to oauth authentication, add `auth_type = "OAuth"`.
